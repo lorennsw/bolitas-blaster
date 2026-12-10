@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bolitas Blaster</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- MENÚ PRINCIPAL -->
+<section id="menu" class="screen active">
+  <div class="panel">
+    <h1 class="logo">BOLITAS<span>BLASTER</span></h1>
+    <p class="tag">Arena multijugador · dispara, esquiva, gana</p>
+    <label>Tu nombre</label>
+    <input id="name" maxlength="14" placeholder="Escribe tu nombre" autocomplete="off">
+    <label>Tu color</label>
+    <div id="colors" class="colors"></div>
+    <button id="btnCreate" class="btn primary">Crear sala</button>
+    <div class="row">
+      <input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off">
+      <button id="btnJoin" class="btn">Unirse</button>
+    </div>
+    <p id="menuError" class="error"></p>
+    <button id="btnHelp" class="btn ghost small">¿Cómo se juega?</button>
+  </div>
+</section>
+
+<!-- CÓMO JUGAR -->
+<section id="help" class="screen">
+  <div class="panel">
+    <h2>Cómo se juega</h2>
+    <ul class="help">
+      <li><b>WASD / Flechas</b> moverse</li>
+      <li><b>Ratón</b> apuntar · <b>Clic</b> disparar</li>
+      <li><b>Espacio / Shift</b> impulso (dash)</li>
+      <li><b>Tab</b> ver tabla de puntos</li>
+      <li><b>Móvil:</b> joystick izquierdo mueve, derecho apunta y dispara</li>
+    </ul>
+    <h3>Potenciadores</h3>
+    <ul class="help powers">
+      <li><span class="pw" style="--c:#ffd43b">3</span> Disparo triple</li>
+      <li><span class="pw" style="--c:#ff922b">»</span> Disparo rápido</li>
+      <li><span class="pw" style="--c:#4dabff">◆</span> Escudo</li>
+      <li><span class="pw" style="--c:#51cf66">+</span> Curación</li>
+      <li><span class="pw" style="--c:#cc5de8">➤</span> Velocidad</li>
+    </ul>
+    <p class="tag">Gana quien llegue primero al objetivo de bajas o quien tenga más al acabar el tiempo.</p>
+    <button class="btn primary" data-back>Volver</button>
+  </div>
+</section>
+
+<!-- SALA DE ESPERA -->
+<section id="lobby" class="screen">
+  <div class="panel wide">
+    <div class="lobby-head">
+      <div>
+        <div class="muted">Código de sala</div>
+        <div id="roomCode" class="room-code">----</div>
+      </div>
+      <button id="btnCopy" class="btn small">Copiar enlace</button>
+    </div>
+    <div id="lanInfo" class="lan"></div>
+    <div class="lobby-body">
+      <div>
+        <h3>Jugadores <span id="pCount" class="muted"></span></h3>
+        <ul id="playerList" class="plist"></ul>
+        <div class="row host-only">
+          <button id="btnAddBot" class="btn small">+ Bot</button>
+          <button id="btnRemoveBot" class="btn small">− Bot</button>
+        </div>
+      </div>
+      <div>
+        <h3>Reglas</h3>
+        <label>Bajas para ganar</label>
+        <div class="seg" id="segKills" data-key="killTarget">
+          <button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="25">25</button>
+        </div>
+        <label>Tiempo límite</label>
+        <div class="seg" id="segTime" data-key="timeLimit">
+          <button data-v="120">2 min</button><button data-v="180">3 min</button><button data-v="300">5 min</button><button data-v="600">10 min</button>
+        </div>
+        <p class="muted guest-only">Solo el anfitrión puede cambiar las reglas y empezar.</p>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnLeave" class="btn ghost">Salir</button>
+      <button id="btnStart" class="btn primary host-only">¡Empezar partida!</button>
+      <div id="waitMsg" class="muted guest-only grow center">Esperando al anfitrión…</div>
+    </div>
+  </div>
+</section>
+
+<!-- JUEGO -->
+<section id="game" class="screen">
+  <canvas id="view"></canvas>
+  <div class="hud">
+    <div class="hud-tl">
+      <div class="me-name" id="hudName"></div>
+      <div class="bar"><div id="hpBar"></div><div id="shieldBar"></div><span id="hpText"></span></div>
+      <div class="chips">
+        <div class="chip" id="dashChip"><i></i>Impulso</div>
+        <div class="chip power" id="powerChip"><i></i><span></span></div>
+      </div>
+    </div>
+    <div class="hud-tc">
+      <div id="timer">3:00</div>
+      <div class="muted small" id="goal"></div>
+    </div>
+    <div class="hud-tr">
+      <ol id="miniBoard"></ol>
+      <div id="feed"></div>
+    </div>
+    <div id="center" class="center-msg"></div>
+    <div id="banner" class="banner"></div>
+    <canvas id="minimap" width="180" height="120"></canvas>
+    <div class="hud-br">
+      <button id="btnMute" class="btn icon" title="Sonido">🔊</button>
+      <button id="btnExit" class="btn icon" title="Salir">✕</button>
+    </div>
+    <div id="scoreboard" class="scoreboard"></div>
+    <div id="touch" class="touch">
+      <div class="stick" id="stickL"><div></div></div>
+      <div class="stick" id="stickR"><div></div></div>
+      <button id="btnDash" class="dash-btn">⚡</button>
+    </div>
+  </div>
+  <div id="results" class="results">
+    <div class="panel">
+      <h2 id="winner">¡Fin!</h2>
+      <ol id="ranking" class="ranking"></ol>
+      <p class="muted">Volviendo a la sala en unos segundos…</p>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
